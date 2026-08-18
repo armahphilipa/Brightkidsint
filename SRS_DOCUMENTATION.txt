@@ -1,0 +1,521 @@
+================================================================================
+SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+GHANA EDUCATION SERVICE (GES) BASIC & JUNIOR HIGH SCHOOL (JHS) ACADEMIC PORTAL
+================================================================================
+
+Document Version: 1.0.0
+Status: Approved / Baseline
+Date of Release: August 18, 2026
+Standard: IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018 Compliant
+System Name: Ghana Basic & JHS Terminal Results & Academic Progress System
+Author: Software Architecture & Engineering Team
+
+--------------------------------------------------------------------------------
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+1. INTRODUCTION
+   1.1 Purpose
+   1.2 Document Conventions
+   1.3 Intended Audience and Reading Suggestions
+   1.4 Project Scope
+   1.5 References and Regulatory Frameworks
+
+2. OVERALL SYSTEM DESCRIPTION
+   2.1 Product Perspective
+   2.2 Product Functions Overview
+   2.3 User Roles and Target Personas
+   2.4 Operating Environment & Technical Architecture
+   2.5 Design, Usability and Implementation Constraints
+   2.6 Assumptions and Dependencies
+
+3. DETAILED FUNCTIONAL REQUIREMENTS
+   3.1 Module 1: Authentication, Role Switching & Profile Management
+   3.2 Module 2: Academic Progress & Executive KPI Dashboard
+   3.3 Module 3: Vertical Academic Grid & Multi-Semester Accordion
+   3.4 Module 4: Score Assessment Engine (30% Class Score, 70% Exam Score, 100% Total)
+   3.5 Module 5: Position & Ranking Determination Engine
+   3.6 Module 6: GES 9-Point Stanine Grading & BECE Best 6 Aggregate Calculator
+   3.7 Module 7: Continuous Assessment (SBA) Dossier & Subject Analytics
+   3.8 Module 8: Official Terminal Report Card Generator & Print Engine
+   3.9 Module 9: Parent-Teacher Association (PTA) Inquiry & Feedback System
+   3.10 Module 10: Institutional Notices & Academic Bulletin
+
+4. EXTERNAL INTERFACE REQUIREMENTS
+   4.1 User Interface (UI) Architecture & Styling Standards
+   4.2 RESTful API & Backend Server Specifications
+   4.3 Data Storage & Persistence Interface (SQLite / Embedded Database)
+   4.4 Security, Authentication & Session Headers
+
+5. NON-FUNCTIONAL REQUIREMENTS
+   5.1 Performance and Response Times
+   5.2 Reliability and Fault Tolerance
+   5.3 Security, Privacy & Data Protection (Ghana DPA 2012)
+   5.4 Usability and Accessibility (WCAG 2.1 AA)
+   5.5 Portability and Cross-Device Responsiveness
+
+6. DATABASE SCHEMA & DATA DICTIONARY
+   6.1 Entity-Relationship Overview
+   6.2 Database Table Definitions
+   6.3 Standard GES Grading Scale Matrix
+
+7. VERIFICATION, VALIDATION & ACCEPTANCE CRITERIA
+   7.1 Functional Verification Checklist
+   7.2 Mathematical Validation Matrix
+
+8. GLOSSARY OF EDUCATIONAL ACRONYMS & TERMINOLOGY
+
+================================================================================
+1. INTRODUCTION
+================================================================================
+
+1.1 PURPOSE
+The purpose of this Software Requirements Specification (SRS) document is to 
+provide a complete, formal, and authoritative specification of the functional, 
+non-functional, architectural, and data requirements for the Ghana Basic & Junior 
+High School (JHS) Terminal Results and Academic Progress Portal. 
+
+This document serves as the primary technical baseline for software engineers, 
+quality assurance testers, school administrators, and Ghana Education Service 
+(GES) stakeholders.
+
+1.2 DOCUMENT CONVENTIONS
+- Requirement identifiers follow the format: [REQ-MOD-XXX], where MOD denotes the 
+  subsystem module (e.g., AUTH, DASH, GRID, GRAD, REP, PTA, DB).
+- Priority levels are defined according to RFC 2119:
+  * MUST / SHALL: Absolute requirement.
+  * SHOULD: Highly recommended requirement.
+  * MAY: Optional or future enhancement.
+- All scores, formulas, and stanines adhere strictly to Ghana Education Service 
+  (GES) and West African Examinations Council (WAEC) guidelines.
+
+1.3 INTENDED AUDIENCE AND READING SUGGESTIONS
+- Software Developers: Sections 2.4, 3, 4, and 6 for architecture, endpoints, and schema.
+- Quality Assurance / Testers: Sections 3, 5, and 7 for test case creation.
+- Educational Stakeholders & GES Auditors: Sections 1.4, 3.4, 3.6, and 8 for pedagogical alignment.
+
+1.4 PROJECT SCOPE
+The software system is a specialized, web-based School Management and Academic 
+Terminal Progress Portal engineered specifically for Ghanaian Basic Schools 
+(Primary 1 through Basic 6) and Junior High Schools (Basic 7/JHS 1 to Basic 9/JHS 3).
+
+Key capabilities delivered by the system include:
+- Dual-role authentication (Pupil/Student and Parent/Guardian view).
+- Multi-term academic tracking (Term 1, Term 2, and Term 3 Promotional Term).
+- Full 100% composite score calculation comprising 30% School-Based Assessment (SBA/Class Score)
+  and 70% Terminal Examination Score.
+- Subject-level and stream-level Class Position determination (e.g., "1st / 45").
+- Official GES 9-point stanine grading (Grade 1 - Highest to Grade 9 - Lowest).
+- Dynamic WAEC BECE Best 6 Aggregate computation (4 core subjects + 2 best electives).
+- Single-click generation and print-ready rendering of the official GES Terminal Report Card.
+- Direct PTA academic inquiry messaging channel for guardian-teacher engagement.
+
+1.5 REFERENCES AND REGULATORY FRAMEWORKS
+- Ghana Education Service (GES) Curriculum Framework (NaCCA - National Council for Curriculum and Assessment).
+- WAEC Basic Education Certificate Examination (BECE) Stanine Grading System.
+- Data Protection Act of Ghana, 2012 (Act 843).
+- IEEE Standard 830-1998 for Software Requirements Specifications.
+- W3C Web Content Accessibility Guidelines (WCAG) 2.1 AA.
+
+================================================================================
+2. OVERALL SYSTEM DESCRIPTION
+================================================================================
+
+2.1 PRODUCT PERSPECTIVE
+The Ghana Basic & JHS Portal operates as an all-in-one, responsive, cloud-hosted 
+web application with an Express.js backend API and a high-performance React 19 
+Single Page Application (SPA) frontend, backed by a persistent relational SQLite 
+database engine.
+
+2.2 PRODUCT FUNCTIONS OVERVIEW
+- Secure Identity & Access: Cookie/JWT-authenticated sessions with seamless pupil/parent role toggle.
+- Executive Performance Bar: Live KPI summary of BECE aggregate, annual average, class rank, and distinctions.
+- Vertical Academic Grid: Stacked accordion tables for each academic term with collapsible controls.
+- SBA Assessment Dossier: Granular breakdown of class exercises, homework, group projects, and mid-term tests.
+- Official Report Card Generator: Print-styled A4 report card with student bio, attendance, teacher/headteacher 
+  remarks, conduct, interest, fees status, and official verification stamp.
+- Noticeboard & Inquiry System: Digital administrative announcements and two-way parent-school inquiry threads.
+
+2.3 USER ROLES AND TARGET PERSONAS
+1. Pupil / Student:
+   - Primary user reviewing performance, terminal marks, stanine grades, subject ranks, and SBA feedback.
+2. Parent / Guardian:
+   - Guardian monitoring ward's attendance, promotion status, fee clearance, and submitting PTA inquiries.
+3. Class Teacher (Data & Remarks Provider):
+   - Author of subject remarks, continuous assessment scores, conduct/attitude evaluations.
+4. Headteacher / Administrator:
+   - Authority approving promotional decisions, school reopening dates, and official institutional notices.
+
+2.4 OPERATING ENVIRONMENT & TECHNICAL ARCHITECTURE
+- Frontend Framework: React 19.0.1 with TypeScript (ES2022).
+- Styling & Layout: Tailwind CSS 4.x utility architecture (responsive, mobile-first, print-optimized).
+- Motion & Animation: Motion (motion/react).
+- Iconography: Lucide-React.
+- Backend Server: Express.js (Node.js runtime) running on Port 3000 (0.0.0.0).
+- Database Engine: Relational SQLite with sql.js and file-backed persistence (database.sqlite).
+- Security & Encryption: bcryptjs for password hashing, jsonwebtoken for JWT sessions, cookie-parser.
+- Bundler & Build Tool: Vite 6.x and esbuild for server bundle compilation.
+
+2.5 DESIGN, USABILITY AND IMPLEMENTATION CONSTRAINTS
+- Strict adherence to official Ghanaian school report terminology (e.g., Basic 8 / JHS 2, SBA, Stanine, BECE Best 6).
+- The portal must render flawlessly on mobile smartphones (360px+), tablets, laptops, and wide desktop screens.
+- Print layouts must cleanly map to standard A4 dimensions with zero pagination clipping.
+
+2.6 ASSUMPTIONS AND DEPENDENCIES
+- Continuous assessment weighting is set to 30% Class Score and 70% Terminal Exam Score.
+- Each standard class cohort consists of 45 enrolled pupils.
+- Core subjects for JHS BECE aggregate calculations are: English Language (ENG), Mathematics (MTH), 
+  Integrated Science (SCI), and Social Studies (SOC).
+
+================================================================================
+3. DETAILED FUNCTIONAL REQUIREMENTS
+================================================================================
+
+--------------------------------------------------------------------------------
+3.1 MODULE 1: AUTHENTICATION, ROLE SWITCHING & PROFILE MANAGEMENT
+--------------------------------------------------------------------------------
+[REQ-AUTH-001] User Sign-In: The system SHALL authenticate users using their unique Student ID 
+(e.g., "GES-2026-JHS-042") and password.
+[REQ-AUTH-002] JWT Session: The system SHALL issue an HTTP-only authenticated cookie upon successful sign-in.
+[REQ-AUTH-003] Role Toggle: The system SHALL support instant switching between "Student" role and 
+"Parent" role without requiring re-authentication.
+[REQ-AUTH-004] Pupil Profile Display: The system SHALL display pupil biographical data: Full Name, 
+Index ID, Current Class (e.g., "Basic 8 (JHS 2)"), Academic Year, Gender, House Affiliation, Class Teacher, 
+Headteacher, Guardian Name, and Guardian Contact Number.
+
+--------------------------------------------------------------------------------
+3.2 MODULE 2: ACADEMIC PROGRESS & EXECUTIVE KPI DASHBOARD
+--------------------------------------------------------------------------------
+[REQ-DASH-001] BECE Best 6 Aggregate KPI: The system SHALL display the calculated BECE aggregate score 
+(e.g., "06 / Best 6") with track categorization ("Distinction Track", "Credit Track", "Pass Track").
+[REQ-DASH-002] Cumulative Annual Average: The system SHALL compute and display the weighted cumulative 
+average percentage across all terms completed in the academic year.
+[REQ-DASH-003] Overall Class Position: The system SHALL render the pupil's overall rank within the stream 
+(e.g., "2nd / 45").
+[REQ-DASH-004] Distinctions Counter: The system SHALL display the count of subjects in which the pupil achieved 
+Grade 1 (scores >= 80.0%).
+[REQ-DASH-005] Filter Pills: The system SHALL provide real-time filtering for: All Subjects, 4 Core Subjects, 
+Distinction (Grade 1), and Very Good (Grade 2).
+
+--------------------------------------------------------------------------------
+3.3 MODULE 3: VERTICAL ACADEMIC GRID & MULTI-SEMESTER ACCORDION
+--------------------------------------------------------------------------------
+[REQ-GRID-001] Vertical Term Stacking: The system SHALL render academic terms in descending vertical 
+chronological order (Term 3 Promotional Term, Term 2, Term 1).
+[REQ-GRID-002] Accordion Collapse/Expand: Each term card SHALL have an individual toggle button (`[ ˅ ]` / `[ ˄ ]`), 
+as well as global "Expand All" and "Collapse All" controls.
+[REQ-GRID-003] Term Naming Formats: The system SHALL support user toggling between "Semester Format" 
+(e.g., "3. Semester") and "Term Format" (e.g., "Term 3").
+[REQ-GRID-004] Promotional Term Indicator: The system SHALL highlight Term 3 with an official "Promotional Term" badge.
+[REQ-GRID-005] Term Performance Summary Bar: Each term card SHALL feature a summary footer showing:
+Term Average %, Stream Rank, BECE Best 6 Aggregate, and a continuous assessment dossier prompt.
+
+--------------------------------------------------------------------------------
+3.4 MODULE 4: SCORE ASSESSMENT ENGINE (CLASS SCORE, EXAM SCORE, TOTAL SCORE)
+--------------------------------------------------------------------------------
+[REQ-SCOR-001] Class Score (SBA 30%): The system SHALL display the pupil's continuous assessment score out of 30.
+[REQ-SCOR-002] Exam Score (70%): The system SHALL display the pupil's end-of-term examination score out of 70.
+[REQ-SCOR-003] Total Score (100%): The system SHALL compute Total Score = Class Score (30%) + Exam Score (70%), 
+rounded to the nearest integer mark out of 100.
+[REQ-SCOR-004] Subject Identity: Each subject row SHALL display the Subject Code (e.g., "ENG101", "MTH102", "SCI103") 
+and the full Module/Course Title.
+[REQ-SCOR-005] Teacher Subject Remarks: The system SHALL display individual subject teacher comments 
+(e.g., "Exceptional performance in algebraic expressions and geometry.").
+
+--------------------------------------------------------------------------------
+3.5 MODULE 5: POSITION & RANKING DETERMINATION ENGINE
+--------------------------------------------------------------------------------
+[REQ-POSN-001] Subject Position: The system SHALL compute and display the pupil's exact rank in each subject 
+relative to the stream size (e.g., "1st / 45", "2nd / 45", "3rd / 45").
+[REQ-POSN-002] Position Badge: The position SHALL be rendered in a prominent circular badge featuring the rank 
+number, a division slash, and the total stream count.
+[REQ-POSN-003] Stream Tie Handling: Ties in total score SHALL share equal ranking positions according to standard 
+GES ranking rules.
+
+--------------------------------------------------------------------------------
+3.6 MODULE 6: GES 9-POINT STANINE GRADING & BECE AGGREGATE CALCULATOR
+--------------------------------------------------------------------------------
+[REQ-GRAD-001] Stanine Scale Mapping:
+- 80.0% – 100.0% => Grade 1 (Stanine 1, "Excellent", Star Badge ⭐)
+- 70.0% – 79.9%  => Grade 2 (Stanine 2, "Very Good")
+- 65.0% – 69.9%  => Grade 3 (Stanine 3, "Good")
+- 60.0% – 64.9%  => Grade 4 (Stanine 4, "Credit")
+- 55.0% – 59.9%  => Grade 5 (Stanine 5, "Credit")
+- 50.0% – 54.9%  => Grade 6 (Stanine 6, "Pass")
+- 45.0% – 49.9%  => Grade 7 (Stanine 7, "Pass")
+- 40.0% – 44.9%  => Grade 8 (Stanine 8, "Weak")
+-  0.0% – 39.9%  => Grade 9 (Stanine 9, "Very Weak / Fail")
+
+[REQ-GRAD-002] BECE Best 6 Calculation Formula:
+The Best 6 aggregate MUST be calculated as:
+  Aggregate = Grade(English) + Grade(Mathematics) + Grade(Integrated Science) + Grade(Social Studies) 
+            + Grade(Best Elective 1) + Grade(Best Elective 2)
+Minimum Possible Aggregate: 06 (Highest distinction, 6 ones).
+Maximum Possible Aggregate: 54 (Lowest grade, 6 nines).
+
+--------------------------------------------------------------------------------
+3.7 MODULE 7: CONTINUOUS ASSESSMENT (SBA) DOSSIER & SUBJECT ANALYTICS
+--------------------------------------------------------------------------------
+[REQ-SBA-001] Interactive Row Click: Clicking any subject row in the results grid SHALL open a modal dialogue 
+containing the complete Continuous Assessment (SBA) Dossier.
+[REQ-SBA-002] SBA Components: The dossier SHALL display breakdown marks for:
+  - Class Exercises & Weekly Tasks (10 Marks)
+  - Homework & Assignments (5 Marks)
+  - Group Project / Practical Work (5 Marks)
+  - Mid-Term Assessment Test (10 Marks)
+  - Terminal Examination (70 Marks)
+[REQ-SBA-003] Benchmark Analytics: The dossier SHALL display Class Highest Mark, Class Lowest Mark, and 
+Class Average Mark for comparison.
+
+--------------------------------------------------------------------------------
+3.8 MODULE 8: OFFICIAL TERMINAL REPORT CARD GENERATOR & PRINT ENGINE
+--------------------------------------------------------------------------------
+[REQ-REP-001] Document Format: The system SHALL generate an official, print-ready terminal report card document.
+[REQ-REP-002] Institutional Header: The report card SHALL contain the school logo/crest, school name, postal address, 
+term number, academic year, and curriculum identification (Ghana National Curriculum / NaCCA).
+[REQ-REP-003] Pupil Assessment Record: The report card SHALL present all subjects, SBA scores (30%), Exam scores (70%), 
+Total (100%), GES Grades, Remarks, and Subject Positions.
+[REQ-REP-004] Character & Attendance Assessment: The report card SHALL include: Attendance Present / Attendance Total, 
+Conduct appraisal, Attitude rating, Special Interest, Class Teacher Remark, Headteacher Remark, Promotion Status, 
+Next Term Reopening Date, and Term Fees Status.
+[REQ-REP-005] Digital Verification Stamp: The report card SHALL feature a tamper-evident digital verification stamp 
+with date/time stamp and verification code.
+[REQ-REP-006] Browser Print API: The system SHALL trigger standard browser print dialogs formatted for standard A4 paper.
+
+--------------------------------------------------------------------------------
+3.9 MODULE 9: PARENT-TEACHER ASSOCIATION (PTA) INQUIRY & FEEDBACK SYSTEM
+--------------------------------------------------------------------------------
+[REQ-PTA-001] Inquiry Submission: Parents SHALL be able to submit academic inquiries, report card clarifications, 
+or fee queries directly through the portal.
+[REQ-PTA-002] Subject Categorization: Inquiries SHALL be categorized by Academic Progress, Continuous Assessment (SBA), 
+Attendance, Conduct, or School Fees.
+[REQ-PTA-003] Inquiry Status Tracking: Inquiries SHALL display status badges: "Open", "Under Review", or "Resolved".
+
+--------------------------------------------------------------------------------
+3.10 MODULE 10: INSTITUTIONAL NOTICES & ACADEMIC BULLETIN
+--------------------------------------------------------------------------------
+[REQ-NOTC-001] Notice Feed: The portal SHALL display official school announcements (e.g., PTA general meeting notices, 
+BECE registration deadlines, inter-house sports calendar).
+[REQ-NOTC-002] Read Status: Users SHALL be able to mark notices as read.
+
+================================================================================
+4. EXTERNAL INTERFACE REQUIREMENTS
+================================================================================
+
+4.1 USER INTERFACE (UI) ARCHITECTURE & STYLING STANDARDS
+- Design System: Sophisticated, clean light theme with high-contrast slate neutrals (#0F141C, #1E232B, #334155), 
+  subtle borders (#E2E8F0, #CBD5E1), and official GES Gold accents (#F5CE38) and Rust accents (#D9531E).
+- Responsive Breakpoints: Mobile (<640px), Tablet (640px–1024px), Desktop (>1024px).
+- Typography: High-legibility sans-serif paired with crisp monospace styling for numerical scores and grades.
+- Accessibility: Minimum contrast ratio of 4.5:1 for all text elements.
+
+4.2 RESTFUL API & BACKEND SERVER SPECIFICATIONS
+- Protocol: HTTP/1.1 over Port 3000 (0.0.0.0).
+- Primary API Endpoints:
+  * GET  /api/health                     => Backend server health check.
+  * GET  /api/user/me                    => Returns currently authenticated pupil profile.
+  * POST /api/user/switch-role           => Toggles active role between 'student' and 'parent'.
+  * GET  /api/results/terms              => Returns all academic terms with subjects, scores & positions.
+  * GET  /api/results/stats              => Returns calculated portal KPIs (BECE aggregate, averages, ranks).
+  * GET  /api/report-card/:termNumber    => Returns complete data object for official report card generation.
+  * GET  /api/notices                    => Returns active school bulletin notices.
+  * POST /api/notices/:id/read           => Updates notice read status.
+  * GET  /api/pta/inquiries              => Returns user's PTA inquiry thread history.
+  * POST /api/pta/inquiries              => Submits a new inquiry to class teacher / administration.
+
+4.3 DATA STORAGE & PERSISTENCE INTERFACE (SQLITE / EMBEDDED DATABASE)
+- Relational Database: SQLite file `database.sqlite` initialized automatically at server boot.
+- ACID Compliance: Atomic transactions for data seeding, assessment entries, and inquiry logging.
+
+4.4 SECURITY, AUTHENTICATION & SESSION HEADERS
+- Authentication: Secure HTTP cookie `portal_token` containing signed JWT.
+- Password Storage: One-way bcrypt hashing with salt rounds >= 10.
+- Payload Serialization: Strict JSON application/json formatting.
+
+================================================================================
+5. NON-FUNCTIONAL REQUIREMENTS
+================================================================================
+
+5.1 PERFORMANCE AND RESPONSE TIMES
+- Page Load Time: Initial render SHALL complete in under 800 milliseconds on standard broadband connections.
+- API Latency: 95th percentile of API response times SHALL be under 60 milliseconds.
+- Print Rendering: Report card generation and print CSS parsing SHALL complete in under 200 milliseconds.
+
+5.2 RELIABILITY AND FAULT TOLERANCE
+- System Availability: 99.9% uptime target during academic term closing and results release periods.
+- Data Consistency: In-memory fallback dataset SHALL guarantee portal availability even during transient 
+  storage locks.
+
+5.3 SECURITY, PRIVACY & DATA PROTECTION (GHANA DPA 2012)
+- Data Confidentiality: A student or parent SHALL only access results belonging to their authorized index ID.
+- No Plaintext Secrets: No API keys, credentials, or personal telephone numbers exposed to client scripts.
+- Input Sanitization: All inquiry and form inputs SHALL be sanitized against XSS and injection attacks.
+
+5.4 USABILITY AND ACCESSIBILITY (WCAG 2.1 AA)
+- Touch Targets: Minimum touch target size of 44px by 44px on mobile devices.
+- Keyboard Navigation: All accordion toggles, filter pills, and modal triggers accessible via Tab and Enter keys.
+
+5.5 PORTABILITY AND CROSS-DEVICE RESPONSIVENESS
+- Compatible with all modern Chromium-based browsers (Chrome, Edge, Brave), Mozilla Firefox, Apple Safari, 
+  and Mobile WebKit engines on Android and iOS.
+
+================================================================================
+6. DATABASE SCHEMA & DATA DICTIONARY
+================================================================================
+
+6.1 ENTITY-RELATIONSHIP OVERVIEW
+The database consists of 5 core relational entities:
+- `users`: Stores pupil and parent identity, bio, and assigned teacher/house credentials.
+- `terms`: Stores term-level academic summaries, attendance, conduct, remarks, and reopening dates.
+- `subject_results`: Stores individual course records, SBA 30%, Exam 70%, Total 100%, Grade, and Rank.
+- `notices`: Stores administrative announcements and bulletin broadcasts.
+- `pta_inquiries`: Stores parent-teacher academic inquiries and administrative responses.
+
+6.2 DATABASE TABLE DEFINITIONS
+
+TABLE: `users`
+--------------------------------------------------------------------------------
+Field Name          Type          Constraints             Description
+--------------------------------------------------------------------------------
+id                  TEXT          PRIMARY KEY             Unique user UUID
+email               TEXT          UNIQUE, NOT NULL        User login email
+password_hash       TEXT          NOT NULL                Bcrypt hashed password
+full_name           TEXT          NOT NULL                Full legal pupil name
+role                TEXT          NOT NULL                'student' or 'parent'
+student_id          TEXT          UNIQUE, NOT NULL        Official GES Pupil Index ID
+linked_student_id   TEXT          NULLABLE                Associated ward Index ID
+school_name         TEXT          NOT NULL                School institution name
+current_class       TEXT          NOT NULL                Class designation (e.g., Basic 8)
+gender              TEXT          NOT NULL                'Male' or 'Female'
+academic_year       TEXT          NOT NULL                Academic cycle (e.g., 2025/2026)
+house_name          TEXT          NOT NULL                Assigned school house
+class_teacher       TEXT          NOT NULL                Name of class teacher
+headteacher         TEXT          NOT NULL                Name of headteacher
+guardian_name       TEXT          NOT NULL                Primary guardian name
+guardian_phone      TEXT          NOT NULL                Guardian contact phone number
+avatar_initials     TEXT          NOT NULL                Pupil initials (e.g., 'KM')
+--------------------------------------------------------------------------------
+
+TABLE: `terms`
+--------------------------------------------------------------------------------
+Field Name          Type          Constraints             Description
+--------------------------------------------------------------------------------
+id                  TEXT          PRIMARY KEY             Unique term UUID
+student_id          TEXT          NOT NULL, FK            References users(student_id)
+academic_year       TEXT          NOT NULL                Academic year
+term_number         INTEGER       NOT NULL (1, 2, or 3)   Term sequence number
+title               TEXT          NOT NULL                Term label (e.g., '3. Semester')
+total_score         REAL          NOT NULL                Sum of all subject marks
+total_possible      REAL          NOT NULL                Max achievable marks (e.g., 900)
+average_score       REAL          NOT NULL                Term average percentage
+overall_position    TEXT          NOT NULL                Class position (e.g., '2nd / 45')
+best_6_aggregate    INTEGER       NOT NULL                BECE Best 6 aggregate score
+attendance_present  INTEGER       NOT NULL                Days pupil was present
+attendance_total    INTEGER       NOT NULL                Total school days in term
+conduct             TEXT          NOT NULL                Conduct evaluation
+attitude            TEXT          NOT NULL                Attitude evaluation
+interest            TEXT          NOT NULL                Co-curricular / academic interest
+class_teacher_remark TEXT         NOT NULL                Class teacher terminal remark
+headteacher_remark  TEXT          NOT NULL                Headteacher terminal remark
+promoted_to         TEXT          NULLABLE                Promoted class or null
+next_term_begins    TEXT          NOT NULL                School reopening date
+fees_status         TEXT          NOT NULL                'CLEARED - NIL' or balance
+--------------------------------------------------------------------------------
+
+TABLE: `subject_results`
+--------------------------------------------------------------------------------
+Field Name          Type          Constraints             Description
+--------------------------------------------------------------------------------
+id                  TEXT          PRIMARY KEY             Unique result UUID
+student_id          TEXT          NOT NULL, FK            References users(student_id)
+academic_year       TEXT          NOT NULL                Academic year
+term_number         INTEGER       NOT NULL                Term sequence (1, 2, or 3)
+subject_code        TEXT          NOT NULL                Code (e.g., 'ENG101', 'MTH102')
+subject_name        TEXT          NOT NULL                Subject course title
+is_core             INTEGER       NOT NULL (0 or 1)       1 = Core subject, 0 = Elective
+class_score_30      REAL          NOT NULL                SBA Class Mark (Max 30)
+exam_score_70       REAL          NOT NULL                Terminal Exam Mark (Max 70)
+total_score_100     REAL          NOT NULL                Composite Mark (Max 100)
+ges_grade           INTEGER       NOT NULL (1 to 9)       GES Stanine Grade
+grade_remark        TEXT          NOT NULL                Stanine descriptor
+subject_position    TEXT          NOT NULL                Subject rank (e.g., '1st / 45')
+class_highest_mark  REAL          NOT NULL                Highest mark in class stream
+class_lowest_mark   REAL          NOT NULL                Lowest mark in class stream
+class_average_mark  REAL          NOT NULL                Average mark in class stream
+teacher_remarks     TEXT          NOT NULL                Subject teacher assessment comment
+--------------------------------------------------------------------------------
+
+TABLE: `pta_inquiries`
+--------------------------------------------------------------------------------
+Field Name          Type          Constraints             Description
+--------------------------------------------------------------------------------
+id                  TEXT          PRIMARY KEY             Unique inquiry UUID
+student_id          TEXT          NOT NULL, FK            References users(student_id)
+parent_name         TEXT          NOT NULL                Name of inquiring parent
+subject             TEXT          NOT NULL                Inquiry subject line
+category            TEXT          NOT NULL                Inquiry category
+message             TEXT          NOT NULL                Inquiry message body
+response            TEXT          NULLABLE                School administrative reply
+status              TEXT          NOT NULL                'Open', 'Under Review', 'Resolved'
+created_at          TEXT          NOT NULL                ISO timestamp
+--------------------------------------------------------------------------------
+
+6.3 STANDARD GES GRADING SCALE MATRIX
+--------------------------------------------------------------------------------
+Mark Range (%)   Grade   Stanine   Interpretation       Remark Descriptor
+--------------------------------------------------------------------------------
+80.0% – 100.0%   1       1         Highest Distinction  1 - Excellent (Star Track)
+70.0% – 79.9%    2       2         Higher Distinction   2 - Very Good
+65.0% – 69.9%    3       3         High Credit          3 - Good
+60.0% – 64.9%    4       4         Credit               4 - Credit
+55.0% – 59.9%    5       5         Low Credit           5 - Credit
+50.0% – 54.9%    6       6         High Pass            6 - Pass
+45.0% – 49.9%    7       7         Pass                 7 - Pass
+40.0% – 44.9%    8       8         Low Pass             8 - Weak
+ 0.0% – 39.9%    9       9         Lowest Pass / Fail   9 - Very Weak
+--------------------------------------------------------------------------------
+
+================================================================================
+7. VERIFICATION, VALIDATION & ACCEPTANCE CRITERIA
+================================================================================
+
+7.1 FUNCTIONAL VERIFICATION CHECKLIST
+- [x] Verification of Class Score (30%) + Exam Score (70%) = Total Score (100%).
+- [x] Verification of Subject Position circular badges displaying rank and cohort size (e.g. `1st / 45`).
+- [x] Verification of GES Stanine Grade assignments against statutory threshold percentages.
+- [x] Verification of BECE Best 6 algorithm summing 4 core subjects + 2 top electives.
+- [x] Verification of Vertical Accordion term ordering (Term 3 -> Term 2 -> Term 1).
+- [x] Verification of Term Naming toggle between "Semester Format" and "Term Format".
+- [x] Verification of single-click official report card generation and print CSS styling.
+- [x] Verification of PTA inquiry thread creation and status tracking.
+
+7.2 MATHEMATICAL VALIDATION MATRIX
+Sample validation test case for Basic 8 Pupil (Kofi Mensah, Index: GES-2026-JHS-042):
+- English Language:       Class 27/30 + Exam 65/70 = 92/100 -> Grade 1 (Position: 1st / 45)
+- Mathematics:            Class 26/30 + Exam 63/70 = 89/100 -> Grade 1 (Position: 2nd / 45)
+- Integrated Science:     Class 25/30 + Exam 60/70 = 85/100 -> Grade 1 (Position: 3rd / 45)
+- Social Studies:         Class 24/30 + Exam 57/70 = 81/100 -> Grade 1 (Position: 4th / 45)
+- Computing (ICT):        Class 28/30 + Exam 67/70 = 95/100 -> Grade 1 (Position: 1st / 45)
+- BDT / Pre-Tech:         Class 24/30 + Exam 58/70 = 82/100 -> Grade 1 (Position: 2nd / 45)
+- French:                 Class 22/30 + Exam 54/70 = 76/100 -> Grade 2 (Position: 4th / 45)
+- Ghanaian Language (Twi):Class 25/30 + Exam 59/70 = 84/100 -> Grade 1 (Position: 3rd / 45)
+- RME:                    Class 24/30 + Exam 56/70 = 80/100 -> Grade 1 (Position: 2nd / 45)
+Total Score: 764 / 900 (Average: 84.9%) | Overall Rank: 2nd / 45 | BECE Best 6: 06 (Distinction)
+
+================================================================================
+8. GLOSSARY OF EDUCATIONAL ACRONYMS & TERMINOLOGY
+================================================================================
+- BECE:   Basic Education Certificate Examination (administered by WAEC at Basic 9/JHS 3).
+- BDT:    Basic Design and Technology (Pre-Technical & Home Economics elective).
+- CE:     Continuous Evaluation / Continuous Assessment.
+- GES:    Ghana Education Service (statutory governing body under Ministry of Education).
+- JHS:    Junior High School (Years 7, 8, and 9 in the Ghanaian educational system).
+- NaCCA:  National Council for Curriculum and Assessment (Ghana).
+- PTA:    Parent-Teacher Association.
+- RME:    Religious and Moral Education.
+- SBA:    School-Based Assessment (Continuous Assessment contributing 30% or 50% to terminal marks).
+- Stanine:Standard Nine grading scale (1 = highest performance, 9 = lowest performance).
+- WAEC:   West African Examinations Council.
+
+================================================================================
+END OF SOFTWARE REQUIREMENTS SPECIFICATION DOCUMENT
+================================================================================

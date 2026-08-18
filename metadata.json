@@ -1,0 +1,6 @@
+{
+  "name": "Ghana Basic & JHS School Portal",
+  "description": "GES-aligned primary and Junior High School (JHS) student and parent terminal results portal with continuous assessment (SBA), BECE aggregate tracking, and official terminal report cards backed by SQLite.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
